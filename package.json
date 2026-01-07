@@ -1,15 +1,15 @@
 {
   "name": "mcp-onesearch-api-poc",
   "version": "0.1.0",
-  "description": "MCP server for academic research queries",
+  "description": "MCP server for NEJM Group academic research queries",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "dist/server-claude.js",
   "bin": {
-    "research-mcp-server": "dist/server-claude.js"
+    "mcp-onesearch-api": "dist/server-claude.js"
   },
   "scripts": {
     "build": "tsc",
-    "start": "node dist/server-claude.js",
+    "start": "nvm use 18 && node dist/server-claude.js",
     "dev": "tsc --watch",
     "test": "vitest run",
     "test:watch": "vitest",
