@@ -31,13 +31,13 @@ export async function fetchSimpleQuery(params: SimpleQueryParams): Promise<any[]
     if (axios.isAxiosError(err)) {
       const axiosErr = err as AxiosError;
       if (axiosErr.response) {
-        throw new Error(`API error ${axiosErr.response.status}: ${JSON.stringify(axiosErr.response.data)}`);
+        throw new Error(`API error on query '${params.query}': ${axiosErr.response.status}: ${JSON.stringify(axiosErr.response.data)}`);
       } else {
-        throw new Error(`Axios error: ${axiosErr.message}`);
+        throw new Error(`Axios error on query '${params.query}': ${axiosErr.message}`);
       }
     } else if (err instanceof Error) {
       throw err;
     }
-    throw new Error("Unknown error during SimpleQuery API call");
+    throw new Error(`Unknown error during SimpleQuery on query '${params.query}' API call`);
   }
 }

@@ -26,7 +26,7 @@ export const fetchByDoiTool: ToolDefinition = {
       };
     } catch (error: any) {
       return {
-        content: [{ type: "text", text: `Error fetching article: ${error.message}` }],
+        content: [{ type: "text", text: `Error fetching article by DOI ${doi}: ${error.message}` }],
         isError: true
       };
     }

@@ -31,7 +31,7 @@ export const simpleQueryTool: ToolDefinition = {
       };
     } catch (error: any) {
       return {
-        content: [{ type: "text", text: `Error querying articles: ${error.message}` }],
+        content: [{ type: "text", text: `Error querying ${context} with '${query}': ${error.message}` }],
         isError: true
       };
     }

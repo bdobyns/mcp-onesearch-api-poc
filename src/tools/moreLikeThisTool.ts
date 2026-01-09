@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 import { fetchMoreLikeThis } from "../api/morelikethis.js";
 import { ToolDefinition } from "./types.js";
@@ -29,7 +30,7 @@ export const moreLikeThisTool: ToolDefinition = {
       };
     } catch (error: any) {
       return {
-        content: [{ type: "text", text: `Error finding similar articles: ${error.message}` }],
+        content: [{ type: "text", text: `Error finding similar articles to DOI ${doi}: ${error.message}` }],
         isError: true
       };
     }

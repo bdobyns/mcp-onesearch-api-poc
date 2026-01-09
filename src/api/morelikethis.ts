@@ -21,13 +21,13 @@ export async function fetchMoreLikeThis(doi: string): Promise<any[]> {
     if (axios.isAxiosError(err)) {
       const axiosErr = err as AxiosError;
       if (axiosErr.response) {
-        throw new Error(`API error ${axiosErr.response.status}: ${JSON.stringify(axiosErr.response.data)}`);
+        throw new Error(`API error on DOI ${doi}: ${axiosErr.response.status}: ${JSON.stringify(axiosErr.response.data)}`);
       } else {
-        throw new Error(`Axios error: ${axiosErr.message}`);
+        throw new Error(`Axios error on DOI ${doi}: ${axiosErr.message}`);
       }
     } else if (err instanceof Error) {
       throw err;
     }
-    throw new Error("Unknown error during MoreLikeThis API call");
+    throw new Error(`Unknown error during MoreLikeThis on DOI ${doi} API call`);
   }
 }
