@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "bootstrapped_at": "2026-01-11T08:30:00Z",
+  "project_type": [
+    "node",
+    "typescript",
+    "mcp-server"
+  ],
+  "maturity_score": 5,
+  "maturity_assessment": {
+    "signals": {
+      "source_files": 14,
+      "git_commits": 62,
+      "has_tests": true,
+      "has_ci_cd": false,
+      "test_coverage_configured": true,
+      "comprehensive_tests": true
+    },
+    "rationale": "Growing project (score: 5/10) - Has established patterns, good test coverage with vitest, organized structure, and 60+ commits. Missing CI/CD. Ready for selective stock element installation."
+  },
+  "stock_elements": {
+    "hooks/test-coverage-reminder.md": {
+      "source_version": "1.0.0",
+      "installed_hash": "sha256:f93ee257cb3f680ddb08713090b43ca0853b9371272d46bffb97cd120cfdeb84",
+      "customized": true,
+      "customization_notes": "Customized for TypeScript project with vitest, updated patterns to match src/**/*.ts and tests/unit/ structure, added coverage threshold reminders"
+    },
+    "hooks/security-warning.md": {
+      "source_version": "1.0.0",
+      "installed_hash": "sha256:cc9b3a6604b0ddc7d7e0def7f8128b696aafa51869089dbc1ac08ba31b4d4bf6",
+      "customized": true,
+      "customization_notes": "Customized for MCP server with OneSearch API credentials, added claude_desktop_config.json pattern, documented APIHOST/APIKEY/APIUSER environment variables"
+    },
+    "agents/troubleshooter.md": {
+      "source_version": "1.0.0",
+      "installed_hash": "sha256:dc835c4eda20868cff7c1b61e8bd531acc73e4b4da31eea07a5bb1d340fd9545",
+      "customized": true,
+      "customization_notes": "Customized with MCP-specific debugging patterns, added common issues for stdio/HTTP transport modes, Claude Desktop integration troubleshooting, and OneSearch API specific debugging"
+    },
+    "agents/code-reviewer.md": {
+      "source_version": "1.0.0",
+      "installed_hash": "sha256:f985b2e3b447ae7e77eca9f6c90f55f9dde96f865bec643ec0367c96a7b87387",
+      "customized": true,
+      "customization_notes": "Customized for TypeScript/Node.js MCP server, added MCP-specific checks (tool schemas, error handling patterns), environment variable security checks, and project convention validation from CLAUDE.md"
+    }
+  },
+  "custom_elements": [],
+  "installation_notes": "Initial bootstrap for growing MCP server project. Installed core hooks for test coverage and security, plus troubleshooter and code-reviewer agents customized for MCP development patterns."
+}
