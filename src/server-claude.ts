@@ -5,6 +5,7 @@ import http from "http";
 import { config } from "./config/env.js";
 import { tools } from "./tools/index.js";
 import { logger } from "./util/Logger.js";
+import { pkg } from "../package.json";
 
 // Create MCP server instance
 const server = new McpServer({
@@ -48,13 +49,25 @@ async function main() {
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-      
+
       if (req.method === 'OPTIONS') {
         res.writeHead(200);
         res.end();
         return;
       }
-      
+
+      // Health check endpoint
+      if (req.method === 'GET' && req.url === '/health') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          status: 'healthy',
+          service: pkg.name,
+          version: pkg.version,
+          timestamp: new Date().toISOString()
+        }));
+        return;
+      }
+
       try {
         // Enhanced logging based on request method
         if (req.method === 'GET') {
