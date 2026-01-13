@@ -112,7 +112,7 @@ describe('fetchMoreLikeThis', () => {
       });
 
       await expect(fetchMoreLikeThis('10.1056/NEJMoa123456'))
-        .rejects.toThrow(/API error 500/);
+        .rejects.toThrow(/API error on DOI 10\.1056\/NEJMoa123456: 500/);
     });
 
     it('should throw error for 404', async () => {

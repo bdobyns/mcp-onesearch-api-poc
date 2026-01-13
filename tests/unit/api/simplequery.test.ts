@@ -146,7 +146,7 @@ describe('fetchSimpleQuery', () => {
       await expect(fetchSimpleQuery({
         context: 'nejm',
         query: 'test'
-      })).rejects.toThrow(/API error 500/);
+      })).rejects.toThrow(/API error on query 'test': 500/);
     });
 
     it('should throw error for 404', async () => {

@@ -195,7 +195,7 @@ describe('simpleQueryTool', () => {
       expect(result.isError).toBe(true);
       expect(result.content).toHaveLength(1);
       expect(result.content[0].type).toBe('text');
-      expect(result.content[0].text).toContain('Error querying articles');
+      expect(result.content[0].text).toContain('Error querying invalid');
       expect(result.content[0].text).toContain('Invalid context');
     });
 
