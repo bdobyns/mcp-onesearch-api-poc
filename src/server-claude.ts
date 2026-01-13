@@ -16,8 +16,8 @@ const pkg = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf-8")
 
 // Create MCP server instance
 const server = new McpServer({
-  name: "mcp-onesearch-api-poc-server",
-  version: "0.1.0"
+  name: pkg.name,
+  version: pkg.version
 });
 
 // Register all tools
