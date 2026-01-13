@@ -326,6 +326,36 @@ describe('server-claude', () => {
       expect(mockTransport.handleRequest).not.toHaveBeenCalled();
     });
 
+    it('should handle GET /health requests', async () => {
+      const mockReq = {
+        method: 'GET',
+        url: '/health',
+        headers: { host: 'localhost:3000' },
+      };
+
+      const mockRes = {
+        setHeader: vi.fn(),
+        writeHead: vi.fn(),
+        end: vi.fn(),
+        headersSent: false,
+      };
+
+      await requestHandler(mockReq, mockRes);
+
+      expect(mockRes.writeHead).toHaveBeenCalledWith(200, { 'Content-Type': 'application/json' });
+      expect(mockRes.end).toHaveBeenCalled();
+
+      const responseBody = JSON.parse(mockRes.end.mock.calls[0][0]);
+      expect(responseBody.status).toBe('healthy');
+      expect(responseBody.service).toBe('mcp-onesearch-api-poc');
+      expect(responseBody.version).toBe('0.1.0');
+      expect(responseBody.timestamp).toBeDefined();
+      expect(new Date(responseBody.timestamp).toString()).not.toBe('Invalid Date');
+
+      // Health check should not trigger transport handler
+      expect(mockTransport.handleRequest).not.toHaveBeenCalled();
+    });
+
     it('should handle GET requests', async () => {
       const mockReq = {
         method: 'GET',
