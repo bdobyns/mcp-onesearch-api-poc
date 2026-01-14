@@ -109,7 +109,7 @@ describe('server-claude', () => {
       await import('../../src/server-claude.js');
 
       expect(McpServer).toHaveBeenCalledWith({
-        name: 'mcp-onesearch-api-poc-server',
+        name: 'mcp-onesearch-api-poc',
         version: '0.1.0',
       });
     });
@@ -320,7 +320,7 @@ describe('server-claude', () => {
 
       expect(mockRes.setHeader).toHaveBeenCalledWith('Access-Control-Allow-Origin', '*');
       expect(mockRes.setHeader).toHaveBeenCalledWith('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-      expect(mockRes.setHeader).toHaveBeenCalledWith('Access-Control-Allow-Headers', 'Content-Type');
+      expect(mockRes.setHeader).toHaveBeenCalledWith('Access-Control-Allow-Headers', 'Content-Type, X-API-Key');
       expect(mockRes.writeHead).toHaveBeenCalledWith(200);
       expect(mockRes.end).toHaveBeenCalled();
       expect(mockTransport.handleRequest).not.toHaveBeenCalled();

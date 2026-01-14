@@ -8,6 +8,8 @@ import { dirname, join } from "path";
 import { config } from "./config/env.js";
 import { tools } from "./tools/index.js";
 import { logger } from "./util/Logger.js";
+import { authMiddleware, shouldSkipAuth } from "./middleware/auth.js";
+import { initMoesifMiddleware, trackWithMoesif, createReplayStream } from "./middleware/moesif.js";
 
 // Read package.json for service metadata
 const __filename = fileURLToPath(import.meta.url);
@@ -34,11 +36,21 @@ tools.forEach(tool => {
   );
 });
 
+// Initialize Moesif middleware (only if application ID configured)
+const moesifMiddleware = initMoesifMiddleware();
+
 async function main() {
   const useStdio = process.argv.includes("--stdio");
   
   if (useStdio) {
     // stdio mode for Claude Desktop
+    if (config.moesif.applicationId) {
+      logger.warn('⚠️  Moesif is configured but disabled in stdio mode');
+      logger.warn('⚠️  Run without --stdio flag to enable API tracking');
+    }
+    if (config.auth.enabled) {
+      logger.warn('⚠️  API authentication is configured but disabled in stdio mode');
+    }
     const transport = new StdioServerTransport();
     await server.connect(transport);
     logger.info("onesearch-api MCP server running on stdio");
@@ -55,37 +67,54 @@ async function main() {
       // Enable CORS
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-API-Key');
 
+      // Handle OPTIONS (always allow, no auth needed)
       if (req.method === 'OPTIONS') {
         res.writeHead(200);
         res.end();
         return;
       }
 
-      // Health check endpoint
+      // Handle health check (no auth needed)
       if (req.method === 'GET' && req.url === '/health') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           status: 'healthy',
           service: pkg.name,
           version: pkg.version,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
+          moesif: moesifMiddleware ? 'enabled' : 'disabled',
+          authentication: config.auth.enabled ? 'enabled' : 'disabled'
         }));
         return;
       }
 
       try {
-        // Enhanced logging based on request method
+        // Authentication (skip for OPTIONS and health)
+        let apiKey: string | undefined;
+        if (!shouldSkipAuth(req)) {
+          const authResult = await authMiddleware(req, res);
+          if (!authResult.authenticated) {
+            // authMiddleware already sent 401 response
+            return;
+          }
+          apiKey = authResult.apiKey;
+        }
+
+        // Process request based on method
         if (req.method === 'GET') {
           const fullUrl = `http://${req.headers.host}${req.url}`;
           logger.info(`GET ${fullUrl}`);
+
+          // No body buffering needed for GET
           await (transport as any).handleRequest(req, res);
+
         } else if (req.method === 'POST') {
-          // Buffer the body
+          // Buffer the body once for both Moesif and MCP transport
           const chunks: Buffer[] = [];
           req.on('data', (chunk) => chunks.push(chunk));
-          
+
           await new Promise<void>((resolve) => {
             req.on('end', () => {
               const body = Buffer.concat(chunks).toString();
@@ -93,32 +122,29 @@ async function main() {
               resolve();
             });
           });
-          
-          // Create a new IncomingMessage-like object with the buffered body
-          const { Readable } = await import('stream');
-          const bodyStream = new Readable({
-            read() {
-              this.push(Buffer.concat(chunks));
-              this.push(null);
-            }
-          });
-          
-          // Copy all critical properties
-          (bodyStream as any).method = req.method;
-          (bodyStream as any).url = req.url;
-          (bodyStream as any).headers = req.headers;
-          (bodyStream as any).httpVersion = req.httpVersion;
-          (bodyStream as any).httpVersionMajor = req.httpVersionMajor;
-          (bodyStream as any).httpVersionMinor = req.httpVersionMinor;
-          (bodyStream as any).rawHeaders = req.rawHeaders;
-          (bodyStream as any).socket = req.socket;
-          
-          await (transport as any).handleRequest(bodyStream, res);
+
+          const bufferedBody = Buffer.concat(chunks);
+
+          // Track with Moesif (non-blocking)
+          if (moesifMiddleware) {
+            // Fire and forget - don't await
+            trackWithMoesif(req, res, bufferedBody, apiKey).catch(err => {
+              logger.error(`Moesif tracking error: ${err.message}`);
+            });
+          }
+
+          // Create replay stream for MCP transport
+          const mcpReq = createReplayStream(req, bufferedBody);
+
+          // Pass to MCP transport
+          await (transport as any).handleRequest(mcpReq, res);
+
         } else {
+          // Handle other methods
           logger.info(`${req.method} ${req.url}`);
           await (transport as any).handleRequest(req, res);
         }
-      
+
       } catch (error: any) {
         logger.error('StreamableHTTP error: ' + error);
         if (!res.headersSent) {

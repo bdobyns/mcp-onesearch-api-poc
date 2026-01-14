@@ -17,6 +17,15 @@ const envSchema = z.object({
   MCP_ENABLE_FILE_LOGGING: z.enum(['true', 'false']).transform(v => v === 'true').default('false'),
   MCP_LOG_DIRECTORY: z.string().default('logs'),
   MCP_DEBUG_CONSOLE: z.enum(['true', 'false']).transform(v => v === 'true').default('false'),
+
+  // Optional Moesif configuration
+  MOESIF_APPLICATION_ID: z.string().optional(),
+  MOESIF_DEBUG: z.enum(['true', 'false']).transform(v => v === 'true').default('false'),
+
+  // Optional API Key authentication (comma-separated list)
+  MCP_API_KEYS: z.string()
+    .optional()
+    .transform(val => val ? val.split(',').map(k => k.trim()).filter(k => k.length > 0) : []),
 });
 
 /**
@@ -49,7 +58,9 @@ function validateEnv() {
             env: {
               APIHOST: "onesearch-api.nejmgroup-dev.org",
               APIKEY: "your-api-key",
-              APIUSER: "your-api-user"
+              APIUSER: "your-api-user",
+              MOESIF_APPLICATION_ID: "your-moesif-app-id",
+              MCP_API_KEYS: "key1,key2,key3"
             }
           }
         }
@@ -86,6 +97,14 @@ export const config = {
     enableFileLogging: env.MCP_ENABLE_FILE_LOGGING,
     logDirectory: env.MCP_LOG_DIRECTORY,
     debugConsole: env.MCP_DEBUG_CONSOLE,
+  },
+  moesif: {
+    applicationId: env.MOESIF_APPLICATION_ID,
+    debug: env.MOESIF_DEBUG,
+  },
+  auth: {
+    apiKeys: env.MCP_API_KEYS,
+    enabled: env.MCP_API_KEYS.length > 0,
   },
 } as const;
 
