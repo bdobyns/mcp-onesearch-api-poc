@@ -167,8 +167,9 @@ Optional variables:
 
 **API Key Authentication (Optional)**
 
-- `MCP_API_KEYS` - Comma-separated list of valid API keys for client authentication
-  - Example: "key1,key2,key3"
+- `MCP_API_KEYS` - JSON array of apiuser/apikey pairs for client authentication
+  - Example: `'[{"apiuser":"client1","apikey":"uuid-1"},{"apiuser":"client2","apikey":"uuid-2"}]'`
+  - Each pair validates both apiuser and apikey headers together
   - If not set or empty, authentication is disabled
   - Only applies to HTTP mode; stdio mode bypasses authentication
 
@@ -202,8 +203,8 @@ Moesif tracks all HTTP API calls, enabling:
 - Company-level aggregation
 - Custom metadata capture
 
-**User Identification:** Moesif identifies users by their API key passed in the `X-API-Key` header.
-Each API key is tracked as a separate user for billing and analytics purposes.
+**User Identification:** Moesif identifies users by their `apiuser` value passed in the `apiuser` header.
+Each apiuser is tracked as a separate user for billing and analytics purposes.
 
 **Tracked Metadata:**
 - MCP method name (e.g., "tools/call")
@@ -217,11 +218,11 @@ Each API key is tracked as a separate user for billing and analytics purposes.
 - Health check endpoint (`/health`)
 
 **Authentication Flow:**
-1. Client sends request with `X-API-Key` header
-2. Server validates key against `MCP_API_KEYS` list
+1. Client sends request with `apiuser` and `apikey` headers
+2. Server validates the apiuser/apikey pair against `MCP_API_KEYS` JSON array
 3. If valid, request proceeds and is tracked by Moesif
-4. If invalid, returns 401 Unauthorized
-5. Moesif associates request with API key for billing
+4. If invalid or missing, returns 401 Unauthorized
+5. Moesif associates request with apiuser for billing
 
 **Setup:** See [docs/MOESIF_SETUP.md](../docs/MOESIF_SETUP.md) for complete setup guide.
 
@@ -360,7 +361,7 @@ For HTTP mode issues, use MCP Inspector at `http://localhost:1337/mcp` or check 
 2. Update environment variables:
 ```bash
 export MOESIF_APPLICATION_ID="your-moesif-app-id"
-export MCP_API_KEYS="client-key-1,client-key-2,client-key-3"
+export MCP_API_KEYS='[{"apiuser":"client1","apikey":"uuid-1"},{"apiuser":"client2","apikey":"uuid-2"}]'
 ```
 
 3. Build and run in HTTP mode:
@@ -369,11 +370,12 @@ npm run build
 node dist/server-claude.js  # Must run without --stdio
 ```
 
-4. Test with valid API key:
+4. Test with valid API credentials:
 ```bash
 curl -X POST http://localhost:1337/mcp \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: client-key-1" \
+  -H "apiuser: client1" \
+  -H "apikey: uuid-1" \
   -d '{"jsonrpc": "2.0", "method": "tools/list", "id": 1}'
 ```
 
@@ -386,7 +388,7 @@ curl -X POST http://localhost:1337/mcp \
 ```
 
 6. View analytics in Moesif dashboard:
-   - User segments by API key
+   - User segments by apiuser (client1, client2, etc.)
    - Usage by tool (simple_query, fetch_by_doi, etc.)
    - Request/response patterns
    - Billing metrics

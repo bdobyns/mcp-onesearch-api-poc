@@ -67,7 +67,7 @@ async function main() {
       // Enable CORS
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-API-Key');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, apiuser, apikey');
 
       // Handle OPTIONS (always allow, no auth needed)
       if (req.method === 'OPTIONS') {
@@ -92,14 +92,14 @@ async function main() {
 
       try {
         // Authentication (skip for OPTIONS and health)
-        let apiKey: string | undefined;
+        let apiUser: string | undefined;
         if (!shouldSkipAuth(req)) {
           const authResult = await authMiddleware(req, res);
           if (!authResult.authenticated) {
             // authMiddleware already sent 401 response
             return;
           }
-          apiKey = authResult.apiKey;
+          apiUser = authResult.apiUser;
         }
 
         // Process request based on method
@@ -128,7 +128,7 @@ async function main() {
           // Track with Moesif (non-blocking)
           if (moesifMiddleware) {
             // Fire and forget - don't await
-            trackWithMoesif(req, res, bufferedBody, apiKey).catch(err => {
+            trackWithMoesif(req, res, bufferedBody, apiUser).catch(err => {
               logger.error(`Moesif tracking error: ${err.message}`);
             });
           }

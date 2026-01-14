@@ -22,10 +22,21 @@ const envSchema = z.object({
   MOESIF_APPLICATION_ID: z.string().optional(),
   MOESIF_DEBUG: z.enum(['true', 'false']).transform(v => v === 'true').default('false'),
 
-  // Optional API Key authentication (comma-separated list)
+  // Optional API Key authentication (JSON array of {apiuser, apikey} pairs)
   MCP_API_KEYS: z.string()
     .optional()
-    .transform(val => val ? val.split(',').map(k => k.trim()).filter(k => k.length > 0) : []),
+    .transform(val => {
+      if (!val) return [];
+      try {
+        const parsed = JSON.parse(val);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(item =>
+          item && typeof item === 'object' && item.apiuser && item.apikey
+        );
+      } catch {
+        return [];
+      }
+    }),
 });
 
 /**
@@ -60,7 +71,7 @@ function validateEnv() {
               APIKEY: "your-api-key",
               APIUSER: "your-api-user",
               MOESIF_APPLICATION_ID: "your-moesif-app-id",
-              MCP_API_KEYS: "key1,key2,key3"
+              MCP_API_KEYS: '[{"apiuser":"user1","apikey":"key1"},{"apiuser":"user2","apikey":"key2"}]'
             }
           }
         }

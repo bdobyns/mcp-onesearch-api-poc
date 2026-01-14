@@ -15,7 +15,7 @@ export function setupTestEnv() {
   // Moesif and auth config (optional, tests can override)
   vi.stubEnv('MOESIF_APPLICATION_ID', '');
   vi.stubEnv('MOESIF_DEBUG', 'false');
-  vi.stubEnv('MCP_API_KEYS', '');
+  vi.stubEnv('MCP_API_KEYS', ''); // JSON array of {apiuser, apikey} pairs
 }
 
 /**
